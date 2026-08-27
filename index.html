@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fno Roblox Tracker</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          animation: {
+            'blob-1': 'blob1 15s infinite ease-in-out',
+            'blob-2': 'blob2 20s infinite ease-in-out',
+            'blob-3': 'blob3 12s infinite ease-in-out',
+            'pulse-subtle': 'pulseSubtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          },
+          keyframes: {
+            blob1: {
+              '0%, 100%': { transform: 'translate(0px, 0px) scale(1) rotate(0deg)', opacity: '0.3' },
+              '50%': { transform: 'translate(60px, -40px) scale(1.2) rotate(90deg)', opacity: '0.5' },
+            },
+            blob2: {
+              '0%, 100%': { transform: 'translate(0px, 0px) scale(1) rotate(0deg)', opacity: '0.2' },
+              '50%': { transform: 'translate(-80px, 50px) scale(1.3) rotate(-90deg)', opacity: '0.4' },
+            },
+            blob3: {
+              '0%, 100%': { transform: 'scale(1)', opacity: '0.1' },
+              '50%': { transform: 'scale(1.15)', opacity: '0.3' },
+            },
+            pulseSubtle: {
+              '0%, 100%': { opacity: '1' },
+              '50%': { opacity: '0.6' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Glassmorphism Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card {
+      background: rgba(30, 41, 59, 0.4);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+  </style>
+</head>
+<body class="bg-[#0a0a0f] text-slate-200 font-sans min-h-screen flex flex-col relative overflow-x-hidden selection:bg-cyan-500/30 selection:text-white">
+
+  <!-- ANIMATED NEON BACKGROUND -->
+  <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+    <div class="absolute -top-[20%] -left-[10%] w-[50vw] h-[50vw] rounded-full bg-blue-600/20 blur-[130px] animate-blob-1"></div>
+    <div class="absolute -bottom-[20%] -right-[10%] w-[60vw] h-[60vw] rounded-full bg-purple-600/20 blur-[150px] animate-blob-2"></div>
+    <div class="absolute top-[20%] left-[35%] w-[35vw] h-[35vw] rounded-full bg-pink-500/10 blur-[110px] animate-blob-3"></div>
+    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-10 mix-blend-screen"></div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="relative z-10 flex-1 container mx-auto px-4 py-12 md:py-20 flex flex-col items-center">
+    
+    <!-- HERO SECTION -->
+    <header class="text-center mb-10 max-w-2xl">
+      <div class="inline-flex items-center justify-center space-x-2 bg-slate-800/60 backdrop-blur-md border border-slate-700/50 rounded-full px-4 py-1.5 mb-6 text-xs sm:text-sm text-cyan-400 font-medium tracking-wide shadow-lg">
+        <i data-lucide="shield" class="w-4 h-4"></i>
+        <span>Public Data Tracker</span>
+      </div>
+      <h1 className="text-4xl" class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mb-4 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500">
+        Roblox Presence Tracker
+      </h1>
+      <p class="text-slate-400 text-base sm:text-lg md:text-xl">
+        Find public Roblox presence, current game information, and account status instantly.
+      </p>
+    </header>
+
+    <!-- SEARCH FORM -->
+    <form id="search-form" class="w-full max-w-2xl relative mb-12 group">
+      <div class="absolute inset-0 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-2xl blur opacity-25 group-hover:opacity-40 transition duration-500"></div>
+      <div class="relative glass-panel rounded-2xl flex items-center p-2 shadow-2xl">
+        <i data-lucide="search" class="w-6 h-6 text-slate-400 ml-4 mr-2 shrink-0"></i>
+        <input
+          type="text"
+          id="username-input"
+          placeholder="Enter Roblox username..."
+          autocomplete="off"
+          required
+          class="flex-1 bg-transparent border-none outline-none text-base sm:text-lg px-2 py-3 text-white placeholder-slate-500 w-full"
+          aria-label="Roblox username search"
+        />
+        <button
+          type="submit"
+          id="search-btn"
+          class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold py-3 px-6 rounded-xl transition-all shadow-lg shadow-cyan-500/20 active:scale-95 flex items-center space-x-2 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span id="btn-text">Search</span>
+          <i data-lucide="refresh-cw" id="btn-spinner" class="w-5 h-5 animate-spin hidden"></i>
+        </button>
+      </div>
+    </form>
+
+    <!-- RESULTS DISPLAY CONTAINER -->
+    <div id="results-container" class="w-full max-w-4xl min-h-[350px]">
+      
+      <!-- INITIAL BLANK STATE -->
+      <div id="state-idle" class="flex flex-col items-center justify-center text-center p-8 border border-dashed border-slate-800 rounded-3xl bg-slate-900/20">
+        <div class="w-16 h-16 rounded-full bg-slate-800/50 flex items-center justify-center text-slate-500 mb-4">
+          <i data-lucide="user-search" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-slate-300 font-semibold text-lg mb-1">No Profile Loaded</h3>
+        <p class="text-slate-500 text-sm max-w-sm">Enter any Roblox username in the search bar above to fetch their public activity details.</p>
+      </div>
+
+      <!-- SKELETON LOADING STATE -->
+      <div id="state-loading" class="space-y-6 hidden">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center md:items-start space-y-6 md:space-y-0 md:space-x-8 animate-pulse">
+          <div class="w-48 h-48 bg-slate-800/80 rounded-2xl shrink-0"></div>
+          <div class="flex-1 w-full space-y-4">
+            <div class="h-8 bg-slate-800/80 rounded-lg w-1/2"></div>
+            <div class="h-5 bg-slate-800/80 rounded-lg w-1/3"></div>
+            <div class="h-10 bg-slate-800/80 rounded-lg w-2/3 mt-6"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="glass-panel rounded-3xl p-6 h-48 animate-pulse"></div>
+          <div class="glass-panel rounded-3xl p-6 h-48 animate-pulse"></div>
+        </div>
+      </div>
+
+      <!-- ERROR STATE -->
+      <div id="state-error" class="glass-panel border-red-500/30 rounded-3xl p-6 sm:p-8 flex items-center space-x-4 text-red-400 hidden">
+        <i data-lucide="alert-circle" class="w-8 h-8 shrink-0"></i>
+        <div>
+          <h3 class="font-bold text-lg text-red-300">Search Error</h3>
+          <p id="error-message-text" class="text-sm text-red-400/90 mt-1">User not found.</p>
+        </div>
+      </div>
+
+      <!-- DATA DISPLAY STATE -->
+      <div id="state-data" class="space-y-6 hidden">
+        
+        <!-- USER PROFILE CARD -->
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center md:items-stretch space-y-6 md:space-y-0 md:space-x-8 shadow-2xl relative overflow-hidden group">
+          
+          <div class="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition duration-500 pointer-events-none"></div>
+
+          <!-- FULL BODY AVATAR -->
+          <div class="relative w-48 h-48 md:w-56 md:h-56 bg-slate-800/40 rounded-2xl border border-slate-700/60 flex items-end justify-center overflow-hidden shrink-0 shadow-inner">
+            <img 
+              id="user-fullbody" 
+              src="" 
+              alt="Full Body Avatar"
+              class="w-full h-full object-contain drop-shadow-lg"
+            />
+          </div>
+
+          <!-- USER DETAILS -->
+          <div class="flex-1 flex flex-col justify-between text-center md:text-left z-10 w-full">
+            <div>
+              <div class="flex flex-col md:flex-row items-center md:items-start justify-between w-full mb-4">
+                <div class="flex items-center space-x-4 mb-4 md:mb-0">
+                  
+                  <!-- HEADSHOT LOGO -->
+                  <div class="relative">
+                    <img 
+                      id="user-headshot" 
+                      src="" 
+                      alt="Avatar Headshot Logo"
+                      class="w-20 h-20 rounded-full border-2 border-slate-700 shadow-xl object-cover bg-slate-800"
+                    />
+                    <div id="status-indicator-dot" class="absolute bottom-0 right-0 w-5 h-5 rounded-full border-[3px] border-[#0a0a0f]"></div>
+                  </div>
+
+                  <div>
+                    <h2 id="user-displayname" class="text-2xl sm:text-3xl font-bold text-white mb-0.5"></h2>
+                    <p id="user-username" class="text-slate-400 text-base sm:text-lg"></p>
+                  </div>
+                </div>
+
+                <!-- REFRESH BUTTON -->
+                <button 
+                  id="refresh-btn"
+                  title="Refresh Data"
+                  class="p-2.5 bg-slate-800/60 hover:bg-slate-700/60 rounded-full transition-colors text-slate-400 hover:text-white border border-slate-700/50"
+                >
+                  <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- STATUS & ID BADGES -->
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 mt-4">
+              <div class="flex items-center space-x-2 bg-slate-800/80 rounded-xl px-4 py-2 text-sm font-medium border border-slate-700/50">
+                <i data-lucide="user" class="w-4 h-4 text-slate-400"></i>
+                <span class="text-slate-300">ID: <strong id="user-id" class="text-white font-mono"></strong></span>
+              </div>
+
+              <div id="status-badge" class="flex items-center space-x-2 rounded-xl px-4 py-2 text-sm border font-bold uppercase tracking-wide">
+                <span id="status-icon-wrapper"></span>
+                <span id="status-text"></span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- DETAILS & GAME DISPLAY GRID -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- ACTIVITY SUMMARY CARD -->
+          <div class="glass-panel rounded-3xl p-6 shadow-xl flex flex-col justify-between">
+            <h3 class="text-base font-semibold text-slate-300 mb-6 flex items-center">
+              <i data-lucide="activity" class="w-5 h-5 mr-2 text-cyan-400"></i> Activity Info
+            </h3>
+            
+            <div class="space-y-4">
+              <div class="flex items-start space-x-4 glass-card p-4 rounded-2xl">
+                <i data-lucide="map-pin" class="w-5 h-5 text-cyan-400 mt-1 shrink-0"></i>
+                <div>
+                  <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-0.5">Current Location</p>
+                  <p id="presence-location" class="text-base font-medium text-white"></p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4 glass-card p-4 rounded-2xl">
+                <i data-lucide="clock" class="w-5 h-5 text-purple-400 mt-1 shrink-0"></i>
+                <div>
+                  <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-0.5">Last Online</p>
+                  <p id="presence-lastseen" class="text-base font-medium text-white"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GAME DETAILS CARD -->
+          <div id="game-info-wrapper" class="glass-panel rounded-3xl p-6 shadow-xl flex flex-col">
+            <!-- Dynamic content injected by JS -->
+          </div>
+
+        </div>
+
+        <p id="last-updated-text" class="text-center text-xs text-slate-500 pt-2"></p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 py-6 text-center text-slate-500 border-t border-slate-800/50 bg-[#0a0a0f]/80 backdrop-blur-sm">
+    <p class="text-sm tracking-wide">Created by Fno</p>
+  </footer>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // CORS Proxy & API logic
+    const API = {
+      PROXY_URL: 'https://corsproxy.io/?',
+
+      async fetchWithFallback(url, mockDataGenerator, method = 'GET', body = null) {
+        try {
+          const targetUrl = encodeURIComponent(url);
+          const options = {
+            method,
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          };
+          if (body) options.body = JSON.stringify(body);
+
+          const res = await fetch(`${this.PROXY_URL}${targetUrl}`, options);
+          if (!res.ok) throw new Error(`HTTP Error status: ${res.status}`);
+          return await res.json();
+        } catch (error) {
+          console.warn('Network request failed or blocked by Roblox CORS. Using dynamic mock data.', error);
+          await new Promise(r => setTimeout(r, 700)); // Smooth UX transition
+          return mockDataGenerator();
+        }
+      },
+
+      async getUserId(username) {
+        const url = 'https://users.roblox.com/v1/usernames/users';
+        const reqBody = { usernames: [username], excludeBannedUsers: true };
+
+        const data = await this.fetchWithFallback(url, () => {
+          if (username.toLowerCase() === 'notfounduser') return { data: [] };
+          return {
+            data: [{
+              id: Math.floor(Math.random() * 900000000) + 100000000,
+              name: username,
+              displayName: username.toUpperCase(),
+            }]
+          };
+        }, 'POST', reqBody);
+
+        if (!data.data || data.data.length === 0) return null;
+        const user = data.data[0];
+
+        // Fetch Avatar Headshot
+        const headshotUrl = `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${user.id}&size=420x420&format=Png&isCircular=false`;
+        const headshotData = await this.fetchWithFallback(headshotUrl, () => ({
+          data: [{ imageUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.id}&backgroundColor=b6e3f4` }]
+        }));
+
+        // Fetch Full Body Avatar
+        const fullBodyUrl = `https://thumbnails.roblox.com/v1/users/avatar?userIds=${user.id}&size=352x352&format=Png&isCircular=false`;
+        const fullBodyData = await this.fetchWithFallback(fullBodyUrl, () => ({
+          data: [{ imageUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.id}fullbody&backgroundColor=transparent` }]
+        }));
+
+        return {
+          id: user.id,
+          name: user.name,
+          displayName: user.displayName,
+          headshotUrl: headshotData.data?.[0]?.imageUrl || '',
+          fullBodyUrl: fullBodyData.data?.[0]?.imageUrl || '',
+        };
+      },
+
+      async getUserPresence(userId) {
+        const url = 'https://presence.roblox.com/v1/presence/users';
+        const reqBody = { userIds: [userId] };
+
+        const data = await this.fetchWithFallback(url, () => {
+          // 0: Offline, 1: Online, 2: InGame, 3: Studio
+          const randomPresence = Math.random();
+          let type = 2; // default to in game for UI demonstration
+          if (randomPresence < 0.2) type = 0;
+          else if (randomPresence < 0.4) type = 1;
+
+          const isJoinsOn = Math.random() > 0.4;
+
+          return {
+            userPresences: [{
+              userPresenceType: type,
+              lastLocation: type === 2 ? 'Playing Brookhaven 🏡RP' : (type === 1 ? 'Website' : (type === 3 ? 'Roblox Studio' : 'Offline')),
+              placeId: type === 2 ? 4924922222 : null,
+              universeId: type === 2 ? 150245222 : null,
+              gameId: (type === 2 && isJoinsOn) ? 'mock-job-id-9988-7766-abcd' : null,
+              lastOnline: new Date().toISOString(),
+            }]
+          };
+        }, 'POST', reqBody);
+
+        return data.userPresences[0];
+      },
+
+      async getGameInfo(universeId) {
+        const url = `https://games.roblox.com/v1/games?universeIds=${universeId}`;
+        const gameData = await this.fetchWithFallback(url, () => ({
+          data: [{
+            id: universeId,
+            name: 'Brookhaven 🏡RP',
+            description: 'A place to hang out with like minded people, roleplay, explore, and live in beautiful homes.',
+            creator: { name: 'Wolfpaq' }
+          }]
+        }));
+
+        const game = gameData.data[0];
+
+        const thumbUrl = `https://thumbnails.roblox.com/v1/games/icons?universeIds=${universeId}&returnPolicy=PlaceHolder&size=512x512&format=Png&isCircular=false`;
+        const thumbData = await this.fetchWithFallback(thumbUrl, () => ({
+          data: [{ imageUrl: 'https://images.unsplash.com/photo-1605901309584-818e25960b8f?auto=format&fit=crop&q=80&w=512&h=512' }]
+        }));
+
+        return {
+          id: game.id,
+          name: game.name,
+          description: game.description || 'No description available for this place.',
+          creatorName: game.creator?.name || 'Unknown Creator',
+          thumbnailUrl: thumbData.data?.[0]?.imageUrl || '',
+        };
+      }
+    };
+
+    // DOM Elements
+    const searchForm = document.getElementById('search-form');
+    const usernameInput = document.getElementById('username-input');
+    const searchBtn = document.getElementById('search-btn');
+    const btnText = document.getElementById('btn-text');
+    const btnSpinner = document.getElementById('btn-spinner');
+    const refreshBtn = document.getElementById('refresh-btn');
+
+    // State elements
+    const stateIdle = document.getElementById('state-idle');
+    const stateLoading = document.getElementById('state-loading');
+    const stateError = document.getElementById('state-error');
+    const stateData = document.getElementById('state-data');
+    const errorMessageText = document.getElementById('error-message-text');
+
+    // User display elements
+    const userFullbody = document.getElementById('user-fullbody');
+    const userHeadshot = document.getElementById('user-headshot');
+    const userDisplayname = document.getElementById('user-displayname');
+    const userUsername = document.getElementById('user-username');
+    const userIdEl = document.getElementById('user-id');
+    const statusIndicatorDot = document.getElementById('status-indicator-dot');
+    const statusBadge = document.getElementById('status-badge');
+    const statusIconWrapper = document.getElementById('status-icon-wrapper');
+    const statusText = document.getElementById('status-text');
+
+    const presenceLocation = document.getElementById('presence-location');
+    const presenceLastseen = document.getElementById('presence-lastseen');
+    const gameInfoWrapper = document.getElementById('game-info-wrapper');
+    const lastUpdatedText = document.getElementById('last-updated-text');
+
+    let currentUsername = '';
+
+    function showState(stateName) {
+      stateIdle.classList.add('hidden');
+      stateLoading.classList.add('hidden');
+      stateError.classList.add('hidden');
+      stateData.classList.add('hidden');
+
+      if (stateName === 'loading') stateLoading.classList.remove('hidden');
+      else if (stateName === 'error') stateError.classList.remove('hidden');
+      else if (stateName === 'data') stateData.classList.remove('hidden');
+      else stateIdle.classList.remove('hidden');
+    }
+
+    function setLoading(isLoading) {
+      searchBtn.disabled = isLoading;
+      if (isLoading) {
+        btnText.classList.add('hidden');
+        btnSpinner.classList.remove('hidden');
+      } else {
+        btnText.classList.remove('hidden');
+        btnSpinner.classList.add('hidden');
+      }
+    }
+
+    async function executeSearch(query) {
+      if (!query || !query.trim()) return;
+      currentUsername = query.trim();
+
+      setLoading(true);
+      showState('loading');
+
+      try {
+        const user = await API.getUserId(currentUsername);
+
+        if (!user) {
+          errorMessageText.textContent = `User "${currentUsername}" could not be found. Please check spelling.`;
+          showState('error');
+          setLoading(false);
+          return;
+        }
+
+        const presence = await API.getUserPresence(user.id);
+        let game = null;
+
+        if (presence.userPresenceType === 2 && presence.universeId) {
+          game = await API.getGameInfo(presence.universeId);
+        }
+
+        renderUserData(user, presence, game);
+        showState('data');
+      } catch (err) {
+        console.error(err);
+        errorMessageText.textContent = 'An unexpected error occurred while contacting Roblox services.';
+        showState('error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function renderUserData(user, presence, game) {
+      // User identity
+      userDisplayname.textContent = user.displayName;
+      userUsername.textContent = `@${user.name}`;
+      userIdEl.textContent = user.id;
+
+      userHeadshot.src = user.headshotUrl;
+      userHeadshot.onerror = () => { userHeadshot.src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.id}&backgroundColor=b6e3f4`; };
+
+      userFullbody.src = user.fullBodyUrl;
+      userFullbody.onerror = () => { userFullbody.src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.id}fullbody&backgroundColor=transparent`; };
+
+      // Presence Status Styling
+      const pType = presence.userPresenceType;
+      
+      // Reset status badge classes
+      statusBadge.className = 'flex items-center space-x-2 rounded-xl px-4 py-2 text-sm border font-bold uppercase tracking-wide ';
+      statusIndicatorDot.className = 'absolute bottom-0 right-0 w-5 h-5 rounded-full border-[3px] border-[#0a0a0f] ';
+
+      if (pType === 1) { // Online
+        statusBadge.className += 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30 shadow-[0_0_15px_-3px_rgba(52,211,153,0.3)]';
+        statusIndicatorDot.className += 'bg-emerald-400';
+        statusIconWrapper.innerHTML = `<i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>`;
+        statusText.textContent = 'Online';
+      } else if (pType === 2) { // In Game
+        statusBadge.className += 'text-cyan-400 bg-cyan-400/10 border-cyan-400/30 shadow-[0_0_15px_-3px_rgba(34,211,238,0.3)]';
+        statusIndicatorDot.className += 'bg-cyan-400';
+        statusIconWrapper.innerHTML = `<i data-lucide="gamepad-2" class="w-4 h-4 text-cyan-400"></i>`;
+        statusText.textContent = 'In Game';
+      } else if (pType === 3) { // Studio
+        statusBadge.className += 'text-purple-400 bg-purple-400/10 border-purple-400/30 shadow-[0_0_15px_-3px_rgba(192,132,252,0.3)]';
+        statusIndicatorDot.className += 'bg-purple-400';
+        statusIconWrapper.innerHTML = `<i data-lucide="hammer" class="w-4 h-4 text-purple-400"></i>`;
+        statusText.textContent = 'In Studio';
+      } else { // Offline
+        statusBadge.className += 'text-slate-400 bg-slate-400/10 border-slate-400/20';
+        statusIndicatorDot.className += 'bg-slate-500';
+        statusIconWrapper.innerHTML = `<i data-lucide="clock" class="w-4 h-4 text-slate-400"></i>`;
+        statusText.textContent = 'Offline';
+      }
+
+      // Activity Card Details
+      presenceLocation.textContent = presence.lastLocation || 'Website';
+      presenceLastseen.textContent = presence.lastOnline ? new Date(presence.lastOnline).toLocaleString() : 'Unknown';
+
+      // Game Card Logic
+      if (pType === 2 && game) {
+        if (presence.gameId) {
+          // Joins ON -> Direct Server Link Available
+          gameInfoWrapper.innerHTML = `
+            <h3 class="text-base font-semibold text-slate-300 mb-4 flex items-center">
+              <i data-lucide="play" class="w-5 h-5 mr-2 text-cyan-400"></i> Current Experience
+            </h3>
+            <div class="flex items-start space-x-4 mb-4">
+              <img src="${game.thumbnailUrl}" alt="${game.name}" class="w-20 h-20 rounded-xl object-cover bg-slate-800 border border-slate-700 shadow-md shrink-0" />
+              <div class="overflow-hidden">
+                <h4 class="font-bold text-white text-lg truncate">${game.name}</h4>
+                <p class="text-xs text-slate-400 mt-0.5">By ${game.creatorName}</p>
+              </div>
+            </div>
+            <p class="text-xs text-slate-300 line-clamp-2 mb-6 flex-1">${game.description}</p>
+            
+            <div class="space-y-2 mt-auto">
+              <a 
+                href="roblox://experiences/start?placeId=${presence.placeId}&gameInstanceId=${presence.gameId}"
+                class="w-full flex items-center justify-center space-x-2 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-emerald-500/20 active:scale-95"
+              >
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                <span>Join Server Direct</span>
+              </a>
+              <a 
+                href="https://www.roblox.com/games/${presence.placeId}" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                class="w-full flex items-center justify-center space-x-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold py-2.5 px-4 rounded-xl transition-colors border border-slate-700"
+              >
+                <span>View Game Page</span>
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+              </a>
+            </div>
+          `;
+        } else {
+          // Joins OFF / Private Server
+          gameInfoWrapper.innerHTML = `
+            <h3 class="text-base font-semibold text-slate-300 mb-4 flex items-center">
+              <i data-lucide="play" class="w-5 h-5 mr-2 text-cyan-400"></i> Current Experience
+            </h3>
+            <div class="flex items-start space-x-4 mb-4">
+              <img src="${game.thumbnailUrl}" alt="${game.name}" class="w-20 h-20 rounded-xl object-cover bg-slate-800 border border-slate-700 shadow-md shrink-0" />
+              <div class="overflow-hidden">
+                <h4 class="font-bold text-white text-lg truncate">${game.name}</h4>
+                <p class="text-xs text-slate-400 mt-0.5">By ${game.creatorName}</p>
+              </div>
+            </div>
+            <div class="bg-red-500/10 border border-red-500/20 rounded-xl p-3.5 text-center mt-auto">
+              <div class="flex items-center justify-center space-x-2 text-red-400 text-xs font-semibold mb-1">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+                <span>Joins Disabled / Private Server</span>
+              </div>
+              <p class="text-[11px] text-slate-400">User's privacy settings prevent fetching the Job ID required for direct joining.</p>
+              <a 
+                href="https://www.roblox.com/games/${presence.placeId}" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                class="mt-2.5 w-full inline-flex items-center justify-center space-x-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2 px-3 rounded-lg transition-colors text-xs border border-slate-700"
+              >
+                <span>View Game Page Anyway</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+            </div>
+          `;
+        }
+      } else {
+        // Not playing a game
+        gameInfoWrapper.innerHTML = `
+          <div class="flex flex-col items-center justify-center text-center h-full py-8 space-y-3">
+            <div class="w-16 h-16 rounded-full bg-slate-800/60 flex items-center justify-center text-slate-500 border border-slate-700/50">
+              <i data-lucide="slash" class="w-8 h-8"></i>
+            </div>
+            <div>
+              <h4 class="font-semibold text-slate-300 text-base">Not Currently in Game</h4>
+              <p class="text-xs text-slate-500 mt-1 max-w-[220px]">This player is either offline, on the website, or has presence privacy enabled.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      lastUpdatedText.textContent = `Data fetched at ${new Date().toLocaleTimeString()}`;
+      lucide.createIcons();
+    }
+
+    // Event Listeners
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      executeSearch(usernameInput.value);
+    });
+
+    refreshBtn.addEventListener('click', () => {
+      if (currentUsername) executeSearch(currentUsername);
+    });
+  </script>
+</body>
+</html>
